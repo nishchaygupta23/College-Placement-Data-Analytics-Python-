@@ -1,0 +1,97 @@
+# College Placement Data Analytics 
+
+import pandas as pd
+
+# -----------------------------
+# 1. Create Dataset Manually
+# -----------------------------
+data = {
+    "Branch": [
+        "CSE","CSE","IT","IT","ECE","ECE","ME","ME","CE","EEE",
+        "CSE","IT","ECE","ME","CE","EEE"
+    ],
+    "Year": [
+        2024,2025,2024,2025,2024,2025,2024,2025,2025,2024,
+        2026,2026,2026,2026,2026,2026
+    ],
+    "Internship": [
+        "Yes","Yes","Yes","No","No","Yes","No","Yes","No","No",
+        "Yes","Yes","No","No","No","Yes"
+    ],
+    "Skill": [
+        "Python","Data Analytics","Java","Python","Core","Python",
+        "Core","Core","Core","Core",
+        "AI/ML","Data Analytics","Core","Core","Core","Python"
+    ],
+    "Placed": [
+        "Yes","Yes","Yes","No","No","Yes","No","Yes","No","No",
+        "Yes","Yes","No","No","No","Yes"
+    ],
+    "Package_LPA": [
+        10,12,8,0,0,6,0,5,0,0,
+        14,13,0,0,0,7
+    ]
+}
+
+df = pd.DataFrame(data)
+
+# -----------------------------
+# 2. Calculations
+# -----------------------------
+branch_package = (
+    df[df["Placed"] == "Yes"]
+    .groupby("Branch")["Package_LPA"]
+    .mean()
+    .to_dict()
+)
+
+skill_placement = (
+    df.groupby("Skill")["Placed"]
+    .apply(lambda x: (x == "Yes").mean() * 100)
+    .to_dict()
+)
+
+internship_impact = (
+    df.groupby("Internship")["Placed"]
+    .apply(lambda x: (x == "Yes").mean() * 100)
+    .to_dict()
+)
+
+year_trend = (
+    df.groupby("Year")["Placed"]
+    .apply(lambda x: (x == "Yes").mean() * 100)
+    .to_dict()
+)
+
+roi_skill = (
+    df[df["Placed"] == "Yes"]
+    .groupby("Skill")["Package_LPA"]
+    .mean()
+    .to_dict()
+)
+
+overall_rate = round((df["Placed"] == "Yes").mean() * 100, 2)
+
+
+print("\n--- Branch vs Average Package (LPA) ---")
+for k, v in branch_package.items():
+    print(k, ":", round(v, 2))
+
+print("\n--- Skill vs Placement Rate (%) ---")
+for k, v in skill_placement.items():
+    print(k, ":", round(v, 2))
+
+print("\n--- Internship Impact (%) ---")
+for k, v in internship_impact.items():
+    print(k, ":", round(v, 2))
+
+print("\n--- Year-wise Placement Trend (%) ---")
+for k, v in year_trend.items():
+    print(k, ":", round(v, 2))
+
+print("\n--- Highest ROI Skills (Avg Package) ---")
+for k, v in roi_skill.items():
+    print(k, ":", round(v, 2))
+
+print("\n--- Overall Placement Rate ---")
+print(overall_rate, "%")
